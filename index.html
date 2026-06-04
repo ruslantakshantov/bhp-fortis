@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test BHP – Terminal Fortis</title>
+<style>
+/* ─── RESET & BASE ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy:   #0c1f3d;
+  --blue:   #1a56a0;
+  --blue2:  #2563eb;
+  --green:  #166534;
+  --red:    #b91c1c;
+  --amber:  #b45309;
+  --gray:   #64748b;
+  --border: #e2e8f0;
+  --bg:     #f1f5f9;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: #0f172a;
+  min-height: 100vh;
+}
+
+/* ─── HEADER ─── */
+.site-header {
+  background: var(--navy);
+  color: white;
+  padding: 0;
+}
+.header-inner {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.header-logo { font-size: 40px; line-height: 1; }
+.header-title h1 { font-size: 20px; font-weight: 800; }
+.header-title p  { font-size: 13px; opacity: 0.7; margin-top: 2px; }
+.header-stripe { height: 5px; background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+
+/* ─── MAIN CONTAINER ─── */
+.main {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+}
+
+/* ─── PROGRESS BAR ─── */
+.progress-wrap {
+  background: white;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.progress-label { font-size: 13px; font-weight: 700; white-space: nowrap; color: var(--gray); }
+.progress-bar   { flex: 1; height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; }
+.progress-fill  { height: 100%; background: linear-gradient(90deg, var(--blue2), #10b981); border-radius: 5px; transition: width .4s ease; width: 0%; }
+.progress-count { font-size: 14px; font-weight: 800; color: var(--blue2); white-space: nowrap; }
+
+/* ─── STEP: DANE KIEROWCY ─── */
+.card {
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.card-head {
+  background: var(--navy);
+  color: white;
+  padding: 14px 20px;
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card-body { padding: 20px; }
+
+.fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 540px) { .fields-grid { grid-template-columns: 1fr; } }
+
+.field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gray);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  margin-bottom: 5px;
+}
+.field input, .field select {
+  width: 100%;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color .2s;
+}
+.field input:focus, .field select:focus { border-color: var(--blue2); }
+.field input.error, .field select.error { border-color: var(--red); }
+
+/* ─── PYTANIE ─── */
+.question-card {
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+  overflow: hidden;
+  margin-bottom: 14px;
+  border: 2.5px solid transparent;
+  transition: border-color .3s;
+}
+.question-card.answered { border-color: #bfdbfe; }
+.question-card.correct  { border-color: #86efac; }
+.question-card.wrong    { border-color: #fca5a5; }
+
+.q-header {
+  background: var(--navy);
+  color: white;
+  padding: 10px 18px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .3px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.q-text {
+  padding: 16px 18px 10px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.q-options { padding: 4px 18px 16px; display: flex; flex-direction: column; gap: 8px; }
+
+.opt-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 9px;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.45;
+  background: var(--bg);
+  transition: all .18s;
+  user-select: none;
+}
+.opt-label:hover { border-color: #93c5fd; background: #eff6ff; }
+.opt-label input[type=radio] { display: none; }
+
+.opt-marker {
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 12px;
+  flex-shrink: 0;
+  background: white;
+  color: var(--gray);
+  transition: all .18s;
+}
+
+/* States */
+.opt-label.selected        { border-color: var(--blue2); background: #eff6ff; }
+.opt-label.selected .opt-marker { border-color: var(--blue2); background: var(--blue2); color: white; }
+
+.opt-label.is-correct      { border-color: #22c55e; background: #f0fdf4; }
+.opt-label.is-correct .opt-marker  { border-color: #22c55e; background: #22c55e; color: white; }
+
+.opt-label.is-wrong        { border-color: var(--red); background: #fef2f2; }
+.opt-label.is-wrong .opt-marker    { border-color: var(--red); background: var(--red); color: white; }
+
+.opt-label.show-correct    { border-color: #22c55e; background: #f0fdf4; }
+.opt-label.show-correct .opt-marker{ border-color: #22c55e; background: #22c55e; color: white; }
+
+/* Feedback */
+.q-feedback {
+  display: none;
+  margin: 0 18px 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.q-feedback.show-correct { display: block; background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+.q-feedback.show-wrong   { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; }
+
+/* ─── ALERT ─── */
+.alert {
+  background: #fffbeb;
+  border-left: 5px solid #f59e0b;
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #78350f;
+  margin-bottom: 16px;
+}
+
+/* ─── SUBMIT BTN ─── */
+.btn-wrap { text-align: center; margin: 24px 0; }
+.btn-submit {
+  background: linear-gradient(135deg, var(--navy), var(--blue2));
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 15px 48px;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: .3px;
+  transition: opacity .2s, transform .1s;
+  box-shadow: 0 4px 16px rgba(37,99,235,.3);
+}
+.btn-submit:hover   { opacity: .92; transform: translateY(-1px); }
+.btn-submit:active  { transform: translateY(0); }
+.btn-submit:disabled { opacity: .5; cursor: default; transform: none; }
+
+/* ─── SENDING SPINNER ─── */
+.sending {
+  display: none;
+  text-align: center;
+  padding: 40px 20px;
+  font-size: 16px;
+  color: var(--gray);
+}
+.spinner {
+  width: 42px; height: 42px;
+  border: 4px solid #e2e8f0;
+  border-top-color: var(--blue2);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+  margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── RESULT PANEL ─── */
+.result-panel {
+  display: none;
+  border-radius: 16px;
+  padding: 40px 32px;
+  text-align: center;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+  margin-top: 24px;
+}
+.result-panel.pass { background: linear-gradient(135deg, #14532d, #166534); color: white; }
+.result-panel.fail { background: linear-gradient(135deg, #7f1d1d, #b91c1c); color: white; }
+.result-emoji  { font-size: 64px; margin-bottom: 12px; }
+.result-title  { font-size: 22px; font-weight: 900; margin-bottom: 8px; }
+.result-score  { font-size: 56px; font-weight: 900; margin: 12px 0; line-height: 1; }
+.result-pct    { font-size: 16px; opacity: .85; margin-bottom: 12px; }
+.result-msg    { font-size: 14px; opacity: .9; max-width: 440px; margin: 0 auto 28px; line-height: 1.6; }
+.result-divider { border: none; border-top: 1px solid rgba(255,255,255,.25); margin: 20px 0; }
+.result-confirm { font-size: 13px; opacity: .8; }
+
+.btn-retry {
+  background: rgba(255,255,255,.15);
+  border: 2px solid rgba(255,255,255,.4);
+  color: white;
+  border-radius: 10px;
+  padding: 11px 32px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s;
+  margin-top: 16px;
+}
+.btn-retry:hover { background: rgba(255,255,255,.25); }
+
+/* ─── ERROR PANEL ─── */
+.error-panel {
+  display: none;
+  background: #fef2f2;
+  border: 2px solid #fca5a5;
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  margin-top: 20px;
+}
+.error-panel h3 { color: var(--red); margin-bottom: 8px; font-size: 16px; }
+.error-panel p  { font-size: 13px; color: #374151; line-height: 1.6; }
+.btn-manual {
+  margin-top: 14px;
+  background: var(--red);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 24px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ─── FOOTER ─── */
+.site-footer {
+  text-align: center;
+  padding: 20px;
+  font-size: 12px;
+  color: var(--gray);
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-logo">🏗️</div>
+    <div class="header-title">
+      <h1>TEST BHP – TERMINAL FORTIS</h1>
+      <p>Fortis Logistics &nbsp;·&nbsp; Terminal Kontenerowy LHS Sławków</p>
+    </div>
+  </div>
+  <div class="header-stripe"></div>
+</header>
+
+<main class="main">
+
+  <!-- ALERT -->
+  <div class="alert">
+    ⚠️ Przed wjazdem na teren terminala każdy kierowca musi zaliczyć ten test. Minimum <strong>8 z 10 poprawnych odpowiedzi</strong> (80%). Wynik jest automatycznie przesyłany do biura.
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <span class="progress-label">📋 Postęp:</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-count" id="progressCount">0 / 10</span>
+  </div>
+
+  <!-- ═══ DANE KIEROWCY ═══ -->
+  <div class="card">
+    <div class="card-head">👤 &nbsp;Dane kierowcy</div>
+    <div class="card-body">
+      <div class="fields-grid">
+        <div class="field" style="grid-column: 1 / -1;">
+          <label>Imię i Nazwisko *</label>
+          <input type="text" id="name" placeholder="np. Jan Kowalski" autocomplete="name">
+        </div>
+        <div class="field">
+          <label>Firma transportowa *</label>
+          <input type="text" id="company" placeholder="Nazwa firmy">
+        </div>
+        <div class="field">
+          <label>Nr rejestracyjny pojazdu *</label>
+          <input type="text" id="plates" placeholder="np. SL 12345" style="text-transform:uppercase;">
+        </div>
+        <div class="field">
+          <label>Nr telefonu (opcjonalnie)</label>
+          <input type="tel" id="phone" placeholder="+48 000 000 000">
+        </div>
+        <div class="field">
+          <label>Data</label>
+          <input type="date" id="testdate">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PYTANIA ═══ -->
+  <div id="questionsWrap"></div>
+
+  <!-- SUBMIT -->
+  <div class="btn-wrap">
+    <button class="btn-submit" id="btnSubmit" onclick="submitTest()">
+      ✅ &nbsp;Wyślij test do biura
+    </button>
+  </div>
+
+  <!-- SENDING -->
+  <div class="sending" id="sendingWrap">
+    <div class="spinner"></div>
+    Wysyłanie wyników do biura…
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-panel" id="resultPanel">
+    <div class="result-emoji" id="rEmoji"></div>
+    <div class="result-title" id="rTitle"></div>
+    <div class="result-score" id="rScore"></div>
+    <div class="result-pct"  id="rPct"></div>
+    <div class="result-msg"  id="rMsg"></div>
+    <hr class="result-divider">
+    <div class="result-confirm" id="rConfirm"></div>
+    <br>
+    <button class="btn-retry" onclick="location.reload()">🔄 &nbsp;Wypełnij ponownie</button>
+  </div>
+
+  <!-- ERROR -->
+  <div class="error-panel" id="errorPanel">
+    <h3>⚠️ Problem z wysłaniem</h3>
+    <p id="errorMsg">Nie udało się wysłać wyników automatycznie.<br>Skontaktuj się z biurem terminalowym lub pokaż ten ekran pracownikowi.</p>
+    <button class="btn-manual" onclick="showManualResult()">📋 &nbsp;Pokaż wynik do ręcznego wpisania</button>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  Fortis Logistics &nbsp;·&nbsp; Terminal Kontenerowy LHS Sławków &nbsp;·&nbsp; System BHP
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  ⚙️  KONFIGURACJA — wklej tutaj URL z Google Apps Script
+// ═══════════════════════════════════════════════════════
+const SCRIPT_URL = 'WKLEJ_TUTAJ_URL_GOOGLE_APPS_SCRIPT';
+// ═══════════════════════════════════════════════════════
+
+const QUESTIONS = [
+  {
+    id: 1, icon: '⚡',
+    text: 'Jaka jest maksymalna dozwolona prędkość na terenie terminala kontenerowego Fortis?',
+    opts: ['20 km/h', '10 km/h', '30 km/h', '5 km/h'],
+    correct: 1,
+    explain: '✅ Prawidłowo! Maksymalna prędkość na terenie terminala to 10 km/h.',
+    wrong:   '❌ Błąd. Maksymalna prędkość na terenie terminala to 10 km/h — nie więcej!'
+  },
+  {
+    id: 2, icon: '🏗️',
+    text: 'Kto / co ma ZAWSZE pierwszeństwo przejazdu na terenie terminala?',
+    opts: ['Samochody ciężarowe z ładunkiem', 'Pracownicy poruszający się pieszo', 'Ciężkie urządzenia terminalowe (kalmary)', 'Pojazdy z sygnałem dźwiękowym'],
+    correct: 2,
+    explain: '✅ Prawidłowo! Kalmary mają bezwzględne pierwszeństwo — zawsze i wszędzie.',
+    wrong:   '❌ Błąd. Kalmary (ciężkie urządzenia terminalowe) ZAWSZE mają pierwsze pierwszeństwo przejazdu.'
+  },
+  {
+    id: 3, icon: '📻',
+    text: 'Na jakim kanale CB radia należy komunikować się z operatorem terminala?',
+    opts: ['Kanał 19', 'Kanał 9', 'Kanał 40', 'Kanał 1'],
+    correct: 2,
+    explain: '✅ Prawidłowo! Komunikacja przez CB radio odbywa się na kanale 40.',
+    wrong:   '❌ Błąd. Kanał CB radia to 40 — zapamiętaj!'
+  },
+  {
+    id: 4, icon: '🔔',
+    text: 'Co oznacza PODWÓJNY sygnał dźwiękowy wydany przez operatora?',
+    opts: ['Zatrzymaj się (STOP)', 'Gotowy do odjazdu', 'Cofnij', 'Podjeżdżaj'],
+    correct: 2,
+    explain: '✅ Prawidłowo! 2 sygnały = COFNIJ. Pamiętaj: 1 sygnał = STOP / GOTOWY DO ODJAZDU.',
+    wrong:   '❌ Błąd. Podwójny sygnał = COFNIJ. Pojedynczy = STOP / GOTOWY DO ODJAZDU.'
+  },
+  {
+    id: 5, icon: '📦',
+    text: 'Gdzie powinien przebywać kierowca podczas załadunku lub rozładunku kontenera?',
+    opts: ['Przy kontenerze, gotowy do pomocy', 'W kabinie pojazdu', 'W biurze terminala', 'W wyznaczonej strefie pieszych'],
+    correct: 1,
+    explain: '✅ Prawidłowo! Kierowca musi pozostawać w kabinie pojazdu przez całą operację.',
+    wrong:   '❌ Błąd. Kierowca MUSI zostać w kabinie pojazdu podczas załadunku i rozładunku.'
+  },
+  {
+    id: 6, icon: '🚫',
+    text: 'Kiedy kierowca może odjeżdżać spod urządzenia po załadunku lub rozładunku?',
+    opts: ['Gdy sam oceni, że kontener jest bezpieczny', 'Po 5 minutach od zakończenia operacji', 'Wyłącznie po potwierdzeniu operatora — sygnałem dźwiękowym lub komendą głosową', 'Gdy zapalą się zielone światła na urządzeniu'],
+    correct: 2,
+    explain: '✅ Prawidłowo! Odjazd wyłącznie po potwierdzeniu operatora — nigdy wcześniej!',
+    wrong:   '❌ Błąd. Odjazd jest możliwy WYŁĄCZNIE po potwierdzeniu operatora (sygnał lub komenda).'
+  },
+  {
+    id: 7, icon: '📏',
+    text: 'Jaka jest minimalna wymagana odległość od pracujących urządzeń terminalowych i innych pojazdów?',
+    opts: ['5 metrów', '10 metrów', '20 metrów', '50 metrów'],
+    correct: 2,
+    explain: '✅ Prawidłowo! Minimalna bezpieczna odległość to 20 metrów.',
+    wrong:   '❌ Błąd. Wymagana minimalna odległość od pracujących urządzeń to 20 metrów.'
+  },
+  {
+    id: 8, icon: '🦺',
+    text: 'Które stwierdzenie dotyczące środków ochrony indywidualnej jest PRAWIDŁOWE?',
+    opts: ['Kamizelka odblaskowa jest zalecana, ale nie obowiązkowa', 'Kamizelka i kask są obowiązkowe; zakaz poruszania się bez kamizelki', 'Ochrona wymagana tylko przy ładunkach powyżej 20 ton', 'Wystarczy mieć kamizelkę w kabinie — nie trzeba jej zakładać'],
+    correct: 1,
+    explain: '✅ Prawidłowo! Kamizelka i kask są OBOWIĄZKOWE. Brak kamizelki = zakaz wyjścia z kabiny.',
+    wrong:   '❌ Błąd. Kamizelka odblaskowa i kask są OBOWIĄZKOWE. Bez kamizelki zakaz poruszania się po placu.'
+  },
+  {
+    id: 9, icon: '⚠️',
+    text: 'Które z poniższych działań są BEZWZGLĘDNIE ZABRONIONE na terenie terminala? (wybierz prawidłowe zdanie)',
+    opts: ['Jazda pod podniesionymi kontenerami jest dozwolona przy prędkości do 5 km/h', 'Filmowanie i robienie zdjęć jest dozwolone za zgodą operatora', 'Jazda pod podniesionymi kontenerami, filmowanie oraz brak kamizelki są bezwzględnie zakazane', 'Pasażer może zostać w pojeździe na terenie terminala'],
+    correct: 2,
+    explain: '✅ Prawidłowo! Wszystkie trzy działania są bezwzględnie i zawsze zakazane.',
+    wrong:   '❌ Błąd. Jazda pod kontenerami, filmowanie i brak kamizelki — to bezwzględne zakazy bez wyjątków.'
+  },
+  {
+    id: 10, icon: '🆘',
+    text: 'Co należy zrobić w przypadku wystąpienia wypadku lub zagrożenia na terenie terminala?',
+    opts: ['Samodzielnie ocenić sytuację i odjechać, by nie blokować placu', 'Natychmiast zgłosić zdarzenie obsłudze terminala i nie ruszać pojazdu bez zgody pracownika', 'Poczekać do końca zmiany, a następnie zgłosić zdarzenie pisemnie', 'Zgłosić zdarzenie dopiero po powrocie do bazy'],
+    correct: 1,
+    explain: '✅ Prawidłowo! Natychmiastowe zgłoszenie obsłudze terminala. W nagłych przypadkach: 112.',
+    wrong:   '❌ Błąd. Wypadki i zagrożenia zgłaszaj NATYCHMIAST obsłudze terminala. W nagłych przypadkach: 112.'
+  }
+];
+
+// Build questions
+const wrap = document.getElementById('questionsWrap');
+QUESTIONS.forEach((q, i) => {
+  const labels = q.opts.map((o, j) => {
+    const letters = ['A','B','C','D'];
+    return `
+      <label class="opt-label" id="opt_${i}_${j}">
+        <input type="radio" name="q${i}" value="${j}">
+        <span class="opt-marker">${letters[j]}</span>
+        <span>${o}</span>
+      </label>`;
+  }).join('');
+
+  wrap.innerHTML += `
+    <div class="question-card" id="qcard_${i}">
+      <div class="q-header">
+        <span>${q.icon}</span>
+        <span>PYTANIE ${i+1} z ${QUESTIONS.length}</span>
+      </div>
+      <div class="q-text">${q.text}</div>
+      <div class="q-options">${labels}</div>
+      <div class="q-feedback" id="fb_${i}"></div>
+    </div>`;
+});
+
+// Track answers
+const answered = new Set();
+document.querySelectorAll('input[type=radio]').forEach(r => {
+  r.addEventListener('change', function() {
+    const qIdx = parseInt(this.name.replace('q',''));
+    document.querySelectorAll(`.opt-label[id^="opt_${qIdx}_"]`).forEach(l => l.classList.remove('selected'));
+    this.closest('.opt-label').classList.add('selected');
+    document.getElementById(`qcard_${qIdx}`).classList.add('answered');
+    answered.add(qIdx);
+    updateProgress();
+  });
+});
+
+function updateProgress() {
+  const n = answered.size;
+  document.getElementById('progressFill').style.width = (n / QUESTIONS.length * 100) + '%';
+  document.getElementById('progressCount').textContent = n + ' / ' + QUESTIONS.length;
+}
+
+// Set today
+document.getElementById('testdate').valueAsDate = new Date();
+
+// Submit
+let finalScore = 0;
+let finalData  = {};
+
+function submitTest() {
+  // Validate driver fields
+  const name    = document.getElementById('name').value.trim();
+  const company = document.getElementById('company').value.trim();
+  const plates  = document.getElementById('plates').value.trim();
+  let valid = true;
+
+  ['name','company','plates'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el.value.trim()) { el.classList.add('error'); valid = false; }
+    else el.classList.remove('error');
+  });
+
+  if (!valid) {
+    alert('⚠️ Uzupełnij wymagane dane kierowcy (Imię i Nazwisko, Firma, Nr rej.).');
+    return;
+  }
+
+  // Check all answered
+  let allAnswered = true;
+  for (let i = 0; i < QUESTIONS.length; i++) {
+    if (!document.querySelector(`input[name="q${i}"]:checked`)) {
+      allAnswered = false;
+      document.getElementById(`qcard_${i}`).style.boxShadow = '0 0 0 3px #f59e0b';
+    } else {
+      document.getElementById(`qcard_${i}`).style.boxShadow = '';
+    }
+  }
+  if (!allAnswered) {
+    alert('⚠️ Odpowiedz na wszystkie pytania przed wysłaniem testu.');
+    return;
+  }
+
+  // Score
+  let score = 0;
+  const answers = {};
+  QUESTIONS.forEach((q, i) => {
+    const sel = parseInt(document.querySelector(`input[name="q${i}"]:checked`).value);
+    const correct = sel === q.correct;
+    if (correct) score++;
+    answers[`P${i+1}`] = { selected: q.opts[sel], correct: q.opts[q.correct], ok: correct };
+
+    // Show feedback
+    document.querySelectorAll(`input[name="q${i}"]`).forEach(r => r.disabled = true);
+    const labels = document.querySelectorAll(`.opt-label[id^="opt_${i}_"]`);
+    labels.forEach((lbl, j) => {
+      lbl.classList.remove('selected');
+      if (j === q.correct && sel === q.correct) lbl.classList.add('is-correct');
+      else if (j === q.correct) lbl.classList.add('show-correct');
+      else if (j === sel) lbl.classList.add('is-wrong');
+    });
+    const fb = document.getElementById(`fb_${i}`);
+    fb.textContent = correct ? q.explain : q.wrong;
+    fb.className   = 'q-feedback ' + (correct ? 'show-correct' : 'show-wrong');
+
+    const card = document.getElementById(`qcard_${i}`);
+    card.classList.remove('answered');
+    card.classList.add(correct ? 'correct' : 'wrong');
+  });
+
+  finalScore = score;
+  const pass = score >= 8;
+  const pct  = Math.round(score / QUESTIONS.length * 100);
+  const date = document.getElementById('testdate').value;
+  const phone = document.getElementById('phone').value.trim();
+
+  finalData = {
+    name, company, plates, phone, date,
+    score, pct, pass: pass ? 'ZALICZONO' : 'NIEZALICZONO',
+    answers,
+    timestamp: new Date().toISOString()
+  };
+
+  // Disable submit, show spinner
+  document.getElementById('btnSubmit').disabled = true;
+  document.getElementById('btnSubmit').style.display = 'none';
+  document.getElementById('sendingWrap').style.display = 'block';
+
+  sendToSheet(finalData, pass, score, pct, name, date);
+}
+
+function sendToSheet(data, pass, score, pct, name, date) {
+  if (!SCRIPT_URL || SCRIPT_URL === 'WKLEJ_TUTAJ_URL_GOOGLE_APPS_SCRIPT') {
+    // Demo mode — no backend configured
+    setTimeout(() => showResult(pass, score, pct, name, false), 1200);
+    return;
+  }
+
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  })
+  .then(() => {
+    document.getElementById('sendingWrap').style.display = 'none';
+    showResult(pass, score, pct, name, true);
+  })
+  .catch(() => {
+    document.getElementById('sendingWrap').style.display = 'none';
+    // Try fallback via image beacon
+    const url = SCRIPT_URL + '?data=' + encodeURIComponent(JSON.stringify(data));
+    new Image().src = url;
+    showResult(pass, score, pct, name, false);
+    document.getElementById('errorPanel').style.display = 'block';
+  });
+}
+
+function showResult(pass, score, pct, name, sent) {
+  const panel = document.getElementById('resultPanel');
+  panel.className = 'result-panel ' + (pass ? 'pass' : 'fail');
+  panel.style.display = 'block';
+
+  document.getElementById('rEmoji').textContent  = pass ? '🏆' : '📋';
+  document.getElementById('rTitle').textContent  = pass ? 'TEST ZALICZONY!' : 'TEST NIEZALICZONY';
+  document.getElementById('rScore').textContent  = score + ' / 10';
+  document.getElementById('rPct').textContent    = 'Wynik: ' + pct + '%';
+  document.getElementById('rMsg').textContent    = pass
+    ? `Gratulacje, ${name}! Wynik jest powyżej wymaganego minimum 80%. Możesz wjechać na teren terminala Fortis.`
+    : `Przepraszamy, ${name}. Wymagane minimum to 80% (8/10 odpowiedzi). Zapoznaj się ponownie z instrukcją BHP i spróbuj jeszcze raz.`;
+
+  document.getElementById('rConfirm').textContent = sent
+    ? '✉️ Wynik został automatycznie przesłany do biura terminala i zapisany w rejestrze.'
+    : '⚠️ Wynik nie mógł zostać wysłany automatycznie. Pokaż ten ekran pracownikowi terminala.';
+
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showManualResult() {
+  const d = finalData;
+  alert(
+    '📋 WYNIK DO RĘCZNEGO WPISANIA:\n\n' +
+    'Kierowca: ' + d.name + '\n' +
+    'Firma: ' + d.company + '\n' +
+    'Nr rej.: ' + d.plates + '\n' +
+    'Data: ' + d.date + '\n' +
+    'Wynik: ' + d.score + '/10 (' + d.pct + '%) — ' + d.pass
+  );
+}
+</script>
+
+</body>
+</html>
